@@ -1,0 +1,11 @@
+__pycache__/
+.paint_cache/
+.parts_*/
+*.mp4
+*.avi
+*.wav
+*_storyboard.jpg
+cast.jpg
+brush.jpg
+still.jpg
+.DS_Store

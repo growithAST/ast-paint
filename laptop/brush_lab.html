@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- AST Paint brush lab: try a Brush Maker brush with the real p5.brush (laptop browsers with WebGL2 only).
+     Open it through a local server, not by double-click:
+       cd <this folder> && python -m http.server 8000   ->   http://localhost:8000/brush_lab.html -->
+<html><head><meta charset="utf-8"><title>AST Paint brush lab</title>
+<style>body{margin:0;background:#1e1c22;color:#eee;font:14px system-ui;display:flex;gap:16px;padding:16px}
+textarea{width:340px;height:260px;background:#2a2730;color:#ffdd00;border:0;padding:8px;font:13px monospace}
+button{background:#ffdd00;border:0;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:8px}</style></head>
+<body>
+<div><div>Paste your <b>brush.add("myBrush", {...})</b> options (the {...} part):</div>
+<textarea id="spec">{ type: "marker", weight: 16, scatter: 1, opacity: 1.77, spacing: 0.106, noise: 1,
+  pressure: [0.98, 0.9], rotate: "none", markerTip: true }</textarea><br>
+<button id="go">Draw with this brush</button>
+<p style="max-width:340px;color:#aaa">This is the same library Brush Maker uses. The phone / Gemini version of AST Paint
+reads these same options in Python (paint.py), so a brush you like here can be pasted into the film file as "brush".</p></div>
+<div id="stage"></div>
+<script type="module">
+import * as brush from "./brush.esm.js";
+const W = 600, H = 600;
+brush.createCanvas(W, H, { parent: document.getElementById("stage") });
+brush.angleMode(brush.DEGREES);
+brush.scaleBrushes(3);                       // Brush Maker's scale, once
+let n = 0;
+function draw() {
+  let spec;
+  try { spec = Function('"use strict";return (' + document.getElementById("spec").value + ')')(); }
+  catch (e) { alert("Could not read the options: " + e.message); return; }
+  const name = "lab" + (n++);
+  brush.add(name, spec);
+  brush.seed(7);
+  brush.clear("#f6eedc");
+  brush.push(); brush.translate(-W / 2, -H / 2);
+  brush.noStroke(); brush.fill("#5aa53f", 150); brush.fillBleed(0.2); brush.fillTexture(0.4, 0.5);
+  brush.rect(60, 330, 220, 200);
+  brush.fill("#e67e2e", 160); brush.rect(320, 360, 200, 150);
+  brush.noFill();
+  brush.set(name, "#262220", 1);
+  brush.spline([[60, 80], [200, 160], [340, 70], [540, 150]], 0.5);
+  brush.set(name, "#c8352e", 1);
+  brush.spline([[60, 230], [300, 200], [540, 260]], 0.4);
+  brush.set(name, "#3c78b5", 0.6);
+  brush.line(80, 300, 520, 300);
+  brush.pop(); brush.render();
+}
+document.getElementById("go").onclick = draw; draw();
+</script></body></html>
